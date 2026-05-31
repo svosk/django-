@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}SPILL — Лента сливов{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <div class="page-hero">
+    <h1>Лента сливов</h1>
+    <p>Все материалы · {{ news_list|length }} публикаций</p>
+  </div>
+
+  <!-- ПОИСК И ФИЛЬТРЫ -->
+  <form method="get" class="filter-bar">
+    <div class="search-wrap">
+      <input type="text" name="q" value="{{ q }}"
+             placeholder="Поиск по заголовку..." class="spill-input search-input">
+      <button type="submit" class="search-btn">🔍</button>
+    </div>
+
+    <!-- Фильтр по рубрике -->
+    <select name="category" class="spill-input" onchange="this.form.submit()">
+      <option value="">Все рубрики</option>
+      <option value="glushilka"    {% if category == 'glushilka' %}selected{% endif %}>🔇 Глушилка</option>
+      <option value="blind_zone"   {% if category == 'blind_zone' %}selected{% endif %}>🌫 Слепая зона</option>
+      <option value="proof_or_spill" {% if category == 'proof_or_spill' %}selected{% endif %}>🔍 Пруф или слит</option>
+      <option value="general"      {% if category == 'general' %}selected{% endif %}>📰 Общее</option>
+    </select>
+
+    <!-- Кнопка сортировки -->
+    <a href="?q={{ q }}&category={{ category }}&sort={% if sort == 'desc' %}asc{% else %}desc{% endif %}"
+       class="sort-btn">
+      {% if sort == 'desc' %}↑ Старые первые{% else %}↓ Новые первые{% endif %}
+    </a>
+
+    {% if q or category %}
+      <a href="{% url 'news_list' %}" class="reset-btn">× Сбросить</a>
+    {% endif %}
+  </form>
+
+  <!-- СПИСОК НОВОСТЕЙ -->
+  {% if news_list %}
+    <div class="news-list-grid">
+      {% for item in news_list %}
+        <a href="{% url 'news_detail' item.pk %}" class="news-list-card">
+          <div class="nlc-img">
+            {% if item.image %}
+              <img src="{{ item.image.url }}" alt="{{ item.title }}">
+            {% else %}
+              <div class="nlc-no-img">{{ item.get_category_display|slice:":2" }}</div>
+            {% endif %}
+          </div>
+          <div class="nlc-body">
+            <div class="nlc-top">
+              <span class="news-cat {{ item.category }}">{{ item.get_category_display }}</span>
+              {% if item.is_verified %}
+                <span class="verified-badge">✓ Проверено</span>
+              {% endif %}
+            </div>
+            <h2 class="nlc-title">{{ item.title }}</h2>
+            <!-- Только краткое описание — полный текст только на странице новости -->
+            <p class="nlc-desc">{{ item.short_description }}</p>
+            <div class="nlc-meta">
+              <span>📅 {{ item.published_at|date:"d M Y, H:i" }}</span>
+              <span>✍️ {{ item.author.username|default:"Редакция" }}</span>
+              <span>💬 {{ item.comments.count }}</span>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      {% if q %}
+        <p>По запросу «{{ q }}» ничего не найдено.</p>
+      {% else %}
+        <p>Новостей пока нет.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

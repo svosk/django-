@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SPILL{% endblock %}</title>
+  {% load static %}
+
+<link rel="preload" href="{% static 'fonts/widock-trial-bold.otf' %}" as="font" type="font/otf" crossorigin>
+<link rel="preload" href="{% static 'fonts/Rubik.ttf' %}" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="{% static 'fonts/centurygothic.ttf' %}" as="font" type="font/ttf" crossorigin>
+
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+
+  <style>
+    @font-face {
+      font-family: 'Widock';
+      src: url("{% static 'fonts/widock-trial-bold.otf' %}") format('opentype');
+      font-weight: 100;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Rubik';
+      src: url("{% static 'fonts/Rubik.ttf' %}") format('truetype');
+      font-weight: 400;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'CenturyGothic';
+      src: url("{% static 'fonts/centurygothic.ttf' %}") format('truetype');
+      font-weight: 400;
+      font-display: block;
+    }
+  </style>
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="spill-body">
+
+
+  <nav class="spill-nav">
+    <div class="nav-inner">
+
+      <a href="{% url 'home' %}" class="nav-logo">
+        <div class="logo-placeholder">
+          <img src="{% static 'img/logo.png' %}" alt="SPILL" class="logo-img"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+          <div class="logo-fallback">S</div>
+        </div>
+        <span class="nav-brand">SPILL</span>
+      </a>
+
+      <button class="nav-burger" id="navBurger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="nav-links" id="navLinks">
+        <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Главная</a>
+        <a href="{% url 'news_list' %}" class="nav-link {% if request.resolver_match.url_name == 'news_list' %}active{% endif %}">Новости</a>
+        <a href="{% url 'contacts' %}" class="nav-link {% if request.resolver_match.url_name == 'contacts' %}active{% endif %}">Контакты</a>
+
+        {% if user.is_staff or user.is_superuser %}
+          <a href="{% url 'news_create' %}" class="nav-link nav-staff">+ Новость</a>
+          <a href="/admin/" class="nav-link nav-admin">⚙ Админка</a>
+        {% endif %}
+      </div>
+
+      <div class="nav-auth">
+        {% if user.is_authenticated %}
+          <!-- Для авторизованных: имя пользователя + выход -->
+          <a href="{% url 'profile' %}" class="nav-user">
+            <span class="user-dot"></span>
+            {{ user.username }}
+          </a>
+          <form method="post" action="{% url 'logout' %}" style="display:inline">
+            {% csrf_token %}
+            <!-- {% csrf_token %} — защита от межсайтовых запросов, обязательно в формах -->
+            <button type="submit" class="nav-btn nav-btn-outline">Выйти</button>
+          </form>
+        {% else %}
+          <!-- Для гостей: кнопки входа и регистрации -->
+          <a href="{% url 'login' %}" class="nav-btn nav-btn-outline">Войти</a>
+          <a href="{% url 'register' %}" class="nav-btn nav-btn-fill">Регистрация</a>
+        {% endif %}
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- FLASH-СООБЩЕНИЯ -->
+  {% if messages %}
+    <div class="messages-wrap">
+      {% for message in messages %}
+        <div class="flash-msg flash-{{ message.tags }}">
+          {{ message }}
+          <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- ОСНОВНОЙ КОНТЕНТ -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="spill-footer">
+    <div class="footer-inner">
+      <div class="footer-logo">SPILL</div>
+      <div class="footer-slogan">То, что они скрывали, станет публичным</div>
+      <div class="footer-links">
+        <a href="{% url 'news_list' %}">Новости</a>
+        <a href="{% url 'contacts' %}">Контакты</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'profile' %}">Профиль</a>
+        {% endif %}
+      </div>
+      <div class="footer-copy">© 2024 Spill Networks. Народное СМИ.</div>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

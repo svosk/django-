@@ -1,0 +1,21 @@
+
+{% extends 'base.html' %}
+{% block title %}Удалить новость — SPILL{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>🗑 Удалить новость?</h1>
+    <p style="color:rgba(255,255,255,0.6);margin:16px 0">
+      Ты уверен, что хочешь удалить «{{ news.title }}»? Это действие необратимо.
+    </p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button type="submit" class="btn-delete-big">Да, удалить</button>
+        <a href="{% url 'news_detail' news.pk %}" class="btn-ghost">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

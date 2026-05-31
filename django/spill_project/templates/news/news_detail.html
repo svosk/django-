@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}{{ news.title }} — SPILL{% endblock %}
+
+{% block content %}
+<div class="detail-wrap">
+  <div class="detail-inner">
+
+    <!-- Кнопка назад -->
+    <a href="{% url 'news_list' %}" class="back-link">← Вернуться в ленту</a>
+
+    <!-- Рубрика -->
+    <span class="news-cat {{ news.category }}">{{ news.get_category_display }}</span>
+
+    <!-- Заголовок -->
+    <h1 class="detail-title">{{ news.title }}</h1>
+
+    <!-- Мета-информация -->
+    <div class="detail-meta">
+      <span>📅 {{ news.published_at|date:"d F Y, H:i" }}</span>
+      <span>✍️ {{ news.author.username|default:"Редакция SPILL" }}</span>
+      {% if news.is_verified %}
+        <span class="verified-badge">✓ Проверено редакцией</span>
+      {% else %}
+        <span class="unverified-badge">? Не верифицировано</span>
+      {% endif %}
+    </div>
+
+    <!-- Кнопки редактирования для staff -->
+    {% if user.is_staff or user.is_superuser %}
+      <div class="staff-actions">
+        <a href="{% url 'news_edit' news.pk %}" class="btn-edit">✏️ Редактировать</a>
+        <a href="{% url 'news_delete' news.pk %}" class="btn-delete">🗑 Удалить</a>
+      </div>
+    {% endif %}
+
+    <!-- Изображение -->
+    {% if news.image %}
+      <div class="detail-img-wrap">
+        <img src="{{ news.image.url }}" alt="{{ news.title }}" class="detail-img">
+      </div>
+    {% endif %}
+
+    <!-- Полный текст новости -->
+    <div class="detail-content">
+      {{ news.content|linebreaks }}
+      <!-- linebreaks — фильтр Django: \n превращает в <br> и <p> -->
+    </div>
+
+    <hr class="detail-divider">
+
+    <!-- КОММЕНТАРИИ -->
+    <section class="comments-section">
+      <h2 class="comments-title">Комментарии ({{ comments|length }})</h2>
+
+{% for comment in comments %}
+    <div class="comment-card">
+      <div class="comment-header">
+        <span class="comment-author">
+          {% if comment.is_anonymous %}
+            🕶 Аноним
+          {% else %}
+            {{ comment.author.username }}
+          {% endif %}
+        </span>
+        <span class="comment-date">{{ comment.created_at|date:"d M Y, H:i" }}</span>
+      </div>
+      <p class="comment-text">{{ comment.text }}</p>
+    </div>
+  {% empty %}
+    <p class="empty-comments">Комментариев пока нет. Будь первым!</p>
+  {% endfor %}
+
+      <!-- Форма комментария -- только для авторизованных -->
+{% if user.is_authenticated %}
+    <div class="comment-form-wrap">
+      <h3>Оставить комментарий</h3>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.text }}
+        <div class="anon-toggle">
+          {{ form.is_anonymous }}
+            <label for="{{ form.is_anonymous.id_for_label }}">{{ form.is_anonymous.label }}</label>
+        </div>
+        <button type="submit" class="btn-primary">Отправить</button>
+      </form>
+    </div>
+  {% else %}
+    <div class="login-prompt">
+      <a href="{% url 'login' %}?next={{ request.path }}">Войди</a>, чтобы оставить комментарий.
+    </div>
+  {% endif %}
+</section>
+
+  </div>
+</div>
+{% endblock %}

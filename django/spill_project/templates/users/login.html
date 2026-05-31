@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Вход — SPILL{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">SPILL</div>
+    <h1>Вход</h1>
+    <p class="auth-sub">Введи свои данные</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="id_username">Имя пользователя</label>
+        <input type="text" name="username" id="id_username" class="spill-input" required autofocus>
+      </div>
+      <div class="form-group">
+        <label for="id_password">Пароль</label>
+        <input type="password" name="password" id="id_password" class="spill-input" required>
+      </div>
+      <button type="submit" class="btn-primary btn-full">Войти</button>
+    </form>
+
+    <p class="auth-switch">Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a></p>
+  </div>
+</div>
+{% endblock %}

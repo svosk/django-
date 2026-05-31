@@ -1,0 +1,95 @@
+
+{% extends 'base.html' %}
+{% block title %}SPILL — Главная{% endblock %}
+
+{% block content %}
+
+<section class="hero-section">
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      <span>Народное СМИ · Анонимные источники</span>
+    </div>
+    <h1 class="hero-title">То, что они<br><em>скрывали</em></h1>
+    <p class="hero-subtitle">
+      SPILL — платформа анонимных утечек. Редакция проверяет,
+      оформляет и публикует. Слоган: <strong>«Станет публичным»</strong>.
+    </p>
+    <div class="hero-actions">
+      <a href="{% url 'news_list' %}" class="btn-primary">Читать ленту</a>
+      {% if not user.is_authenticated %}
+        <a href="{% url 'register' %}" class="btn-ghost">Присоединиться</a>
+      {% endif %}
+    </div>
+  </div>
+  <!-- Декоративные элементы -->
+  <div class="hero-glow"></div>
+</section>
+
+<!-- Рубрики -->
+<section class="rubric-section">
+  <div class="section-wrap">
+    <div class="rubric-grid">
+      <div class="rubric-card">
+        <span class="rubric-icon">🔇</span>
+        <h3>Глушилка</h3>
+        <p>Блогеры пытаются удалить. Мы публикуем скрины угроз адвокатов.</p>
+      </div>
+      <div class="rubric-card">
+        <span class="rubric-icon">🌫</span>
+        <h3>Слепая зона</h3>
+        <p>Горячие слухи. Не проверено, но очень интересно.</p>
+      </div>
+      <div class="rubric-card">
+        <span class="rubric-icon">🔍</span>
+        <h3>Пруф или слит</h3>
+        <p>Еженедельный разбор: какие слухи подтвердились, какие — фейк.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Последние 3 новости -->
+<section class="latest-section">
+  <div class="section-wrap">
+    <div class="section-header">
+      <h2 class="section-title-h2">Последние сливы</h2>
+      <a href="{% url 'news_list' %}" class="section-link">Все новости →</a>
+    </div>
+
+    {% if latest_news %}
+      <div class="news-grid">
+        {% for item in latest_news %}
+          <a href="{% url 'news_detail' item.pk %}" class="news-card">
+            <div class="news-card-img">
+              {% if item.image %}
+                <img src="{{ item.image.url }}" alt="{{ item.title }}">
+              {% else %}
+                <div class="news-card-placeholder">{{ item.get_category_display|slice:":2" }}</div>
+              {% endif %}
+            </div>
+            <div class="news-card-body">
+              <span class="news-cat {{ item.category }}">{{ item.get_category_display }}</span>
+              <h3 class="news-card-title">{{ item.title }}</h3>
+              <p class="news-card-desc">{{ item.short_description }}</p>
+              <div class="news-card-meta">
+                <span>{{ item.published_at|date:"d M Y" }}</span>
+                {% if item.is_verified %}
+                  <span class="verified-badge">✓ Проверено</span>
+                {% else %}
+                  <span class="unverified-badge">? Не верифицировано</span>
+                {% endif %}
+              </div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p>Новостей пока нет. <a href="/admin/">Добавь первую в админке</a>.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}
